@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  AGENT
+}
+
+enum Market {
+  USA
+  Australia
+  Italy
+}
+
+enum Locale {
+  en
+  it
+}
+
+enum LeadStatus {
+  queued
+  triaged
+  duplicate_blocked
+  failed
+}
+
+enum DeliveryStatus {
+  pending_approval
+  queued_for_dispatch
+  sent
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(AGENT)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Lead {
+  id             String         @id @default(cuid())
+  name           String
+  email          String         @default("")
+  phone          String         @default("")
+  market         Market         @default(USA)
+  locale         Locale         @default(en)
+  source         String         @default("web_funnel")
+  budget         Int            @default(0)
+  timeline       String         @default("")
+  message        String         @default("")
+  dedupeKey      String
+  duplicateCount Int            @default(0)
+  status         LeadStatus     @default(queued)
+  tier           String?
+  score          Int?
+  summary        String?
+  draftReply     String?
+  nextAction     String?
+  citations      Json?
+  modelUsed      String         @default("pending")
+  latencyMs      Int            @default(0)
+  httpStatus     Int            @default(200)
+  fallbackUsed   Boolean        @default(false)
+  lastError      String         @default("")
+  approvedAt     DateTime?
+  deliveryStatus DeliveryStatus @default(pending_approval)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([dedupeKey])
+  @@index([status, createdAt])
+}
